@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- A sprout that breaks the asphalt of the parking lot. Few big shapes, so that it still reads at 16 px. After changing it: node icon/make.mjs -->
+  <defs>
+    <linearGradient id="air" x2="0" y2="1"><stop stop-color="#1f7a4c"/><stop offset="1" stop-color="#0f4a35"/></linearGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="115"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#air)"/>
+    <path d="M0 372H512V512H0Z" fill="#3b3f45"/>
+    <path d="M0 372H512V386H0Z" fill="#565b62"/>
+    <path d="M52 512L104 386H158L122 512ZM460 512L408 386H354L390 512Z" fill="#ffd047"/>
+    <path d="M168 386L196 344L226 362L258 326L292 360L322 342L346 386L300 420H214Z" fill="#6b3f22"/>
+    <path d="M168 386L214 420H300L346 386L292 392L256 380L222 394Z" fill="#4a2a16"/>
+    <path d="M240 372C246 320 244 276 238 226L272 222C278 280 278 322 274 372Z" fill="#8fd13f"/>
+    <path d="M250 262C150 276 72 214 62 96C176 92 254 152 250 262Z" fill="#c6f05a"/>
+    <path d="M250 262C150 276 72 214 62 96C140 140 200 190 250 262Z" fill="#8fd13f"/>
+    <path d="M262 236C252 138 318 62 450 60C454 176 376 250 262 236Z" fill="#e0fb86"/>
+    <path d="M262 236C376 250 454 176 450 60C390 118 320 170 262 236Z" fill="#a4dd48"/>
+  </g>
+</svg>
