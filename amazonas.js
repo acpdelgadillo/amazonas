@@ -710,8 +710,8 @@ function __wbg_get_imports() {
             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
             getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg_net_open_85b4837b5ff85c9b: function(arg0, arg1, arg2, arg3) {
-            const ret = GAME.net_open(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3));
+        __wbg_net_open_c6ee961b044427ee: function(arg0, arg1, arg2, arg3, arg4, arg5) {
+            const ret = GAME.net_open(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3), getStringFromWasm0(arg4, arg5));
             return ret;
         },
         __wbg_net_send_1b7b1cc35c145939: function(arg0, arg1, arg2, arg3) {
