@@ -3,19 +3,19 @@
 <meta name="description" content="Un juego para devolverle la selva al Amazonas, hueco por hueco.">
 <!-- Amazonas. Copyright (c) 2026 acpdelgadillo. All rights reserved. What it includes from others: THIRD-PARTY.txt -->
 <title>Amazonas</title>
-<style>html, body { margin: 0; height: 100%; background: #0d130e; color: #e8e4d0; font: 17px sans-serif; overflow: hidden; } canvas { position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; outline: none; } #loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; } progress { width: 260px; }</style></head>
+<style>html, body { margin: 0; height: 100%; background: #0d130e; color: #e8e4d0; font: 17px sans-serif; overflow: hidden; } canvas { position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; outline: none; } #loading { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; } progress { width: 260px; margin: auto; } #loading ol { max-width: 560px; margin: 8px auto; padding-left: 24px; text-align: left; line-height: 1.5; } #loading li { margin: 10px 0; } #loading a { color: #a5d65a; } code { color: #f0c46a; user-select: all; } small { color: #b5b29f; line-height: 1.8; }</style></head>
 <body><div id="loading" role="status"><p>Trayendo la selva...</p><progress max="1" value="0"></progress></div>
 <script type="module">
 // The browser's half of src/web.rs: brings the data files in, unpacks them and hands over the chunks.
 // Each file is asked for with the seal of what it holds (web/stamp.mjs), so nobody mixes two versions and what did not change is not downloaded again.
-const V = {"net.js":"f176342bc0","audio.js":"fe9fdb0e5e","audio.wasm":"6bc24bc31e","amazonas.js":"91b95770a8","amazonas_bg.wasm":"26df2f25bb","world.bin.gz":"7ccb37add3","ui.bin.gz":"2ea1408d8c"}, file_name = f => V[f] ? `./${f}?v=${V[f]}` : `./${f}`, R = await import(file_name('net.js')), S = (await import(file_name('audio.js'))).speaker(new URL(file_name('audio.js'), location).href, file_name('audio.wasm'));
+const V = {"net.js":"f176342bc0","audio.js":"fe9fdb0e5e","audio.wasm":"6bc24bc31e","amazonas.js":"c838e902b7","amazonas_bg.wasm":"896d8338bd","world.bin.gz":"7ccb37add3","ui.bin.gz":"a058369e1b"}, file_name = f => V[f] ? `./${f}?v=${V[f]}` : `./${f}`, R = await import(file_name('net.js')), S = (await import(file_name('audio.js'))).speaker(new URL(file_name('audio.js'), location).href, file_name('audio.wasm'));
 // Saves live in the browser under `selva/`, apart from the ones of the old web game, which are never touched. With ?garden nothing is kept.
 const Q = new URLSearchParams(location.search), here = ['127.0.0.1', 'localhost'].includes(location.hostname), kept = {}, borrowed = Q.has('garden'), PREFIX = 'selva/', lines = [], pasted_list = []; let alone = false, brought_name = null, was_refused = false; const loads = document.getElementById('loading'), bar = loads.querySelector('progress'), file_names = {}, fails = s => { loads.hidden = false; loads.style.display = ''; loads.firstElementChild.textContent = s; bar.hidden = true; }, got = {}, WEIGHTS = {}, paints = () => { const s = o => Object.values(o).reduce((a, b) => a + b, 0); bar.value = s(got) / Math.max(1, s(WEIGHTS)); };
 globalThis.GAME = {
   long: (f, n) => { const c = file_names[f]?.get(n); if (!c) throw new Error(`no chunk ${n} in ${f}`); return c.length; },
   chunk: (f, n, d, b) => b.set(file_names[f].get(n).subarray(d, d + b.length)), releases: (f, n) => file_names[f].set(n, new Uint8Array()),
   chance: b => crypto.getRandomValues(b), note: s => console.error(s), falls: s => { console.error(s); globalThis.PLAYING = GAME; fails('El juego se cayó. Recargue la página.'); },
-  says: s => { lines.push(s); }, lines, script: () => (here && Q.get('script')) || undefined, alone: () => alone, denied: () => was_refused && !(was_refused = false),
+  says: s => { lines.push(s); }, lines, script: () => (here && Q.get('script')) || undefined, alone: () => alone, hidden: () => document.hidden, denied: () => was_refused && !(was_refused = false),
   put_save(n, s) { if (borrowed) { kept[n] = s; return true; } try { localStorage.setItem(PREFIX + n, s); return true; } catch { return false; } }, remove_save(n) { delete kept[n]; if (!borrowed) try { localStorage.removeItem(PREFIX + n); } catch { /* it stays */ } },
   downward(n, s) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([s], { type: 'application/json' })); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); },
   picks() { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = async () => { const f = i.files[0]; if (!f) return; kept['?brought'] = f.size > 8e6 ? '' : await f.text(); brought_name = '?brought'; }; i.click(); }, brought: () => { const t = brought_name; brought_name = null; return t ?? undefined; },
@@ -39,6 +39,16 @@ async function brings(f) {
   const reads = async n => { const s = new Uint8Array(n); let o = 0; while (o < n) { if (k === q.length) { const { value, done } = await L.read(); if (done) return null; q = value; k = 0; } const m = Math.min(n - o, q.length - k); s.set(q.subarray(k, k + m), o); o += m; k += m; } return s; }, num = async () => { const b = await reads(4); return b && new DataView(b.buffer).getUint32(0, true); };
   for (let n; (n = await num()) !== null;) { const name = T.decode(await reads(n)); M.set(name, await reads(await num())); } file_names[f] = M;
 }
-if (!navigator.gpu || !await navigator.gpu.requestAdapter()) { fails('Este navegador no puede con la versión nueva. Actualícelo o use Chrome.'); loads.insertAdjacentHTML('beforeend', '<p><a href="classic.html" style="color:#a5d65a">Jugar la versión anterior</a></p>'); }
+/** The game cannot draw here. Two different reasons: a browser without WebGPU, which has to be another; or one that has it and got no graphics card, which is almost always a setting. */
+function cannot_draw() {
+  const edge = /Edg\//.test(navigator.userAgent), chromium = /Chrome\//.test(navigator.userAgent), P = edge ? 'edge' : 'chrome', own = edge ? 'Edge' : 'Chrome'; let card = '';
+  try { const g = document.createElement('canvas').getContext('webgl'); card = g ? String(g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER)) : 'ninguna'; } catch { /* it does not say */ }
+  const lacks = !navigator.gpu, steps = lacks ? ['Actualice el navegador y vuelva a abrirlo.', 'Si sigue igual, abra el juego en Chrome o en Edge, en un computador.']
+    : [chromium ? `Copie <code>${P}://settings/system</code> en la barra de direcciones y active la aceleración por hardware (o «gráfica»). Reinicie ${own}.` : 'Active la aceleración por hardware en los ajustes del navegador y reinícielo.', 'Actualice el navegador y el controlador de la tarjeta gráfica. Reinicie el computador.', `Si sigue igual, mande una foto de ${chromium ? `<code>${P}://gpu</code>` : 'esta pantalla'} a quien le pasó el juego.`];
+  fails(lacks ? 'A este navegador le falta WebGPU, y sin eso no hay selva.' : 'El navegador no está usando la tarjeta gráfica, y sin ella no hay selva.');
+  loads.insertAdjacentHTML('beforeend', `<ol>${steps.map(p => `<li>${p}</li>`).join('')}</ol><p><a href="classic.html">Jugar la versión anterior</a><br><small>No sirve para entrar a la selva de un amigo que juega en la nueva.</small></p><p><small id="card"></small></p>`);
+  document.getElementById('card').textContent = `Tarjeta que ve el navegador: ${card || 'no dice'}`;
+}
+if (!await navigator.gpu?.requestAdapter().catch(() => null)) cannot_draw();
 else try { const [m] = await Promise.all([import(file_name('amazonas.js')), brings('world.bin'), brings('ui.bin'), padlock()]); if (Q.has('garden')) kept['partida.json'] = await (await fetch('garden.json')).text(); inherit(); await m.default({ module_or_path: file_name('amazonas_bg.wasm') }); } catch (e) { console.error(e); if (!String(e).includes('Using exceptions')) fails('No se pudo cargar el juego. Revise la conexión y recargue.'); }
 </script></body></html>
